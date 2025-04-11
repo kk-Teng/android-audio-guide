@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">museum_audio_guide</string>
+    <string name="title_login">让我们认识你</string>
+    <string name="label_phone">手机号</string>
+    <string name="label_password">密码</string>
+    <string name="other_way">其他方式登录</string>
+    <string name="text_login">登录</string>
+    <string name="text_register_tip">还未拥有账号？立即</string>
+    <string name="text_register">注册</string>
+    <string name="text_login_tip">已有账号？立即</string>
+    <string name="title_explore">探索</string>
+    <string name="title_recommend">推荐</string>
+    <string name="title_more">更多</string>
+    <string name="label_exhibition_spend_time">浏览此展览约需%1$s小时</string>
+    <string name="title_exhibition_detail">展览详情</string>
+    <string name="title_exhibit">展览展品</string>
+    <string name="title_exhibit_detail">展品详情</string>
+    <string name="title_exhibit_detail_information">信息</string>
+    <string name="title_exhibit_simplify_introduction">简介</string>
+</resources>
