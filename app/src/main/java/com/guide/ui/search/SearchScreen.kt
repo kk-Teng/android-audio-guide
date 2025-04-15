@@ -1,0 +1,178 @@
+package com.guide.ui.search
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.guide.R
+import com.guide.model.Exhibition
+import com.guide.ui.components.ExhibitItems
+import com.guide.ui.components.exhibitions
+import com.guide.ui.destinations.ExhibitDetailScreenRouteDestination
+import com.guide.ui.destinations.ExhibitionDetailScreenRouteDestination
+import com.guide.ui.exhibit.ExhibitDetailScreenNavArgs
+import com.guide.ui.exhibition.ExhibitionDetailScreenNavArg
+import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.launch
+
+enum class SearchTab {
+    EXHIBITION, EXHIBIT
+}
+
+val searchTabs = SearchTab.entries
+
+data class SearchScreenRouteNavArgs(val searchText: String)
+
+@Destination(
+    navArgsDelegate = SearchScreenRouteNavArgs::class
+)
+@Composable
+fun SearchScreenRoute(
+    modifier: Modifier = Modifier,
+    navigator: DestinationsNavigator
+) {
+    val viewModel = hiltViewModel<SearchScreenViewModel>()
+    val state = viewModel.state.collectAsStateWithLifecycle()
+
+    SearchScreen(
+        modifier = modifier,
+        navigateToExhibitionDetailScreen = {
+            navigator.navigate(
+                ExhibitionDetailScreenRouteDestination(
+                    ExhibitionDetailScreenNavArg()
+                )
+            )
+        },
+        onBackwardIconClick = {
+            navigator.navigateUp()
+        },
+        navigateToExhibitDetailScreen = { index ->
+            navigator.navigate(ExhibitDetailScreenRouteDestination(
+                ExhibitDetailScreenNavArgs(exhibitionId = -1, initPage = -1)
+            ))
+        },
+        state.value
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchScreen(
+    modifier: Modifier = Modifier,
+    navigateToExhibitionDetailScreen: (Exhibition) -> Unit,
+    onBackwardIconClick: () -> Unit,
+    navigateToExhibitDetailScreen: (Int) -> Unit,
+    state: SearchScreenState
+) {
+    val pagerState = rememberPagerState { searchTabs.size }
+    val coroutineScope = rememberCoroutineScope()
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(text = stringResource(R.string.title_search_result)) },
+                navigationIcon = {
+                    IconButton(
+                        onClick = onBackwardIconClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                            contentDescription = null
+                        )
+                    }
+                },
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .padding(horizontal = 12.dp)
+                .fillMaxSize()
+        ) {
+            SearchContentIndicator(
+                exhibitionCount = state.exhibitions.size,
+                exhibitCount = state.exhibits.size,
+                currentPage = pagerState.currentPage,
+                onIndicatorClick = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(it.ordinal)
+                    }
+                }
+            )
+            Spacer(modifier.height(24.dp))
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.Top
+            ) { index ->
+                if (searchTabs[index] == SearchTab.EXHIBITION) {
+                    LazyColumn {
+                        exhibitions(
+                            exhibitions = state.exhibitions,
+                            navigateToExhibitionDetailScreen = navigateToExhibitionDetailScreen
+                        )
+                    }
+                } else {
+                    ExhibitItems(
+                        exhibits = state.exhibits,
+                        navigateToExhibitDetailScreen = navigateToExhibitDetailScreen
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SearchContentIndicator(
+    modifier: Modifier = Modifier,
+    exhibitionCount: Int,
+    exhibitCount: Int,
+    currentPage: Int,
+    onIndicatorClick: (SearchTab) -> Unit
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        modifier = modifier
+    ) {
+        Text(
+            modifier = Modifier.clickable { onIndicatorClick(SearchTab.EXHIBITION) },
+            text = "展览 $exhibitionCount",
+            color = if (searchTabs[currentPage] == SearchTab.EXHIBITION)
+                MaterialTheme.colorScheme.primary
+            else Color.Unspecified
+        )
+        Text(
+            modifier = Modifier.clickable { onIndicatorClick(SearchTab.EXHIBIT) },
+            text = "展品 $exhibitCount",
+            color = if (searchTabs[currentPage] == SearchTab.EXHIBIT) MaterialTheme.colorScheme.primary else Color.Unspecified
+        )
+    }
+}

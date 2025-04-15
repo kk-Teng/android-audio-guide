@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,23 +39,64 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.guide.R
 import com.guide.model.Exhibit
+import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+
+data class ExhibitDetailScreenNavArgs(
+    val exhibitionId: Int,
+    val initPage: Int,
+)
+
+@Destination(
+    navArgsDelegate = ExhibitDetailScreenNavArgs::class
+)
+@Composable
+fun ExhibitDetailScreenRoute(
+    modifier: Modifier = Modifier,
+    navigator: DestinationsNavigator
+) {
+    val viewModel = hiltViewModel<ExhibitDetailScreenViewModel>()
+    val state = viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(
+        Unit
+    ) {
+        viewModel.init()
+    }
+
+    ExhibitDetailScreen(
+        modifier = modifier,
+        onBackwardIconClick = {
+            navigator.navigateUp()
+        },
+        initPage = state.value.initPage,
+        exhibits = state.value.exhibits,
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExhibitDetailScreen(modifier: Modifier = Modifier) {
+fun ExhibitDetailScreen(
+    modifier: Modifier = Modifier,
+    initPage: Int = 0,
+    onBackwardIconClick: () -> Unit,
+    exhibits: List<Exhibit>
+) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(text = stringResource(R.string.title_exhibit_detail)) },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        // TODO
-                    }) {
+                    IconButton(
+                        onClick = onBackwardIconClick
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Default.ArrowBack,
                             contentDescription = null
@@ -63,12 +105,12 @@ fun ExhibitDetailScreen(modifier: Modifier = Modifier) {
                 }
             )
         }) { paddingValues ->
-        val pagerState = rememberPagerState { Exhibit.samples.size }
+        val pagerState = rememberPagerState(initialPage = initPage) { Exhibit.samples.size }
         VerticalPager(
             modifier = modifier.padding(paddingValues),
             state = pagerState,
         ) { index ->
-            ExhibitDetailPage(exhibit = Exhibit.samples[index], modifier = Modifier.fillMaxSize())
+            ExhibitDetailPage(exhibit = exhibits[index], modifier = Modifier.fillMaxSize())
         }
     }
 }

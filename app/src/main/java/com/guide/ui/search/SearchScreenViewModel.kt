@@ -1,0 +1,44 @@
+package com.guide.ui.search
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.guide.data.remote.IAudioContentService
+import com.guide.model.Exhibit
+import com.guide.model.Exhibition
+import com.guide.ui.navArgs
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class SearchScreenViewModel @Inject constructor(
+    private val service: IAudioContentService,
+    private val savedStateHandle: SavedStateHandle
+) : ViewModel() {
+
+    val navArgs: SearchScreenRouteNavArgs = savedStateHandle.navArgs()
+
+    private val _state = MutableStateFlow(SearchScreenState())
+    val state = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val response = service.listAllExhibitions(
+                title = navArgs.searchText,
+            )
+            _state.update {
+                it.copy(exhibitions = response.rows)
+            }
+        }
+    }
+
+}
+
+data class SearchScreenState(
+    val exhibitions: List<Exhibition> = emptyList(),
+    val exhibits: List<Exhibit> = emptyList()
+)

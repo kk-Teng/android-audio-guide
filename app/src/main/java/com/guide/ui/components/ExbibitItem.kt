@@ -1,5 +1,6 @@
-package com.guide.ui.exhibition
+package com.guide.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,17 +26,24 @@ import coil3.request.crossfade
 import com.guide.model.Exhibit
 
 @Composable
-fun ExhibitItems(modifier: Modifier = Modifier) {
+fun ExhibitItems(
+    modifier: Modifier = Modifier,
+    exhibits: List<Exhibit>,
+    navigateToExhibitDetailScreen: (Int) -> Unit
+) {
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Fixed(2),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalItemSpacing = 24.dp,
         modifier = modifier
     ) {
-        items(
-            Exhibit.samples
-        ) { exhibit ->
-            ExhibitItem(exhibit = exhibit)
+        itemsIndexed(
+            exhibits
+        ) { index, exhibit ->
+            ExhibitItem(
+                modifier = Modifier.clickable { navigateToExhibitDetailScreen(index) },
+                exhibit = exhibit
+            )
         }
     }
 }
@@ -64,15 +72,15 @@ fun ExhibitItem(modifier: Modifier = Modifier, exhibit: Exhibit) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = exhibit.period,
+            text = exhibit.era,
             style = MaterialTheme.typography.bodySmall,
             color = Color.Black.copy(alpha = .5f)
         )
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = exhibit.belongTo,
-            color = Color.Black.copy(alpha = .5f),
-            style = MaterialTheme.typography.bodySmall,
-        )
+//        Text(
+//            text = exhibit.belongTo,
+//            color = Color.Black.copy(alpha = .5f),
+//            style = MaterialTheme.typography.bodySmall,
+//        )
     }
 }

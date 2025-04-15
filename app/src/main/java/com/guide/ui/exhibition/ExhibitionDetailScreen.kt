@@ -1,6 +1,5 @@
 package com.guide.ui.exhibition
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -26,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,24 +41,80 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.guide.R
-import com.guide.model.Exhibition
+import com.guide.ui.components.ExhibitItems
+import com.guide.ui.destinations.ExhibitDetailScreenRouteDestination
+import com.guide.ui.exhibit.ExhibitDetailScreenNavArgs
 import com.guide.ui.theme.onPrimaryLight
 import com.guide.ui.theme.primaryLight
+import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+
+data class ExhibitionDetailScreenNavArg(
+    val id: Int = 1,
+    val picUrl: String = "",
+    val title: String = "",
+    val subTitle: String = "",
+    val hours: String = "",
+    val spend: String = "",
+    val description: String = ""
+)
+
+@Destination(
+    navArgsDelegate = ExhibitionDetailScreenNavArg::class
+)
+@Composable
+fun ExhibitionDetailScreenRoute(
+    modifier: Modifier = Modifier,
+    navigator: DestinationsNavigator
+) {
+    val viewModel = hiltViewModel<ExhibitionDetailViewModel>()
+    val state = viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.init()
+    }
+
+    ExhibitionDetailScreen(
+        modifier = modifier,
+        onBackwardIconClick = {
+            navigator.navigateUp()
+        },
+        navigateToExhibitDetailScreen = { index ->
+            navigator.navigate(
+                ExhibitDetailScreenRouteDestination(
+                    ExhibitDetailScreenNavArgs(
+                        exhibitionId = state.value.exhibition.exhibitionId,
+                        initPage = index
+                    )
+                )
+            )
+        },
+        state = state.value
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun ExhibitionDetailScreen(modifier: Modifier = Modifier) {
-    // TODO
-    val exhibition = Exhibition.exhibitions[0]
+fun ExhibitionDetailScreen(
+    modifier: Modifier = Modifier,
+    onBackwardIconClick: () -> Unit,
+    navigateToExhibitDetailScreen: (Int) -> Unit,
+    state: ExhibitionDetailScreenState
+) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(text = stringResource(R.string.title_exhibition_detail)) },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        // TODO
-                    }) {
+                    IconButton(
+                        onClick = onBackwardIconClick
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Default.ArrowBack,
                             contentDescription = null
@@ -81,7 +138,7 @@ fun ExhibitionDetailScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.size(12.dp)
                 )
                 Text(
-                    text = exhibition.spend,
+                    text = state.exhibition.spend,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.weight(1f)
@@ -110,8 +167,11 @@ fun ExhibitionDetailScreen(modifier: Modifier = Modifier) {
         ) {
             // TODO 滚动时图片变小
             item {
-                Image(
-                    painter = painterResource(exhibition.picture),
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(state.exhibition.picUrl)
+                        .crossfade(true)
+                        .build(),
                     contentDescription = null,
                     modifier
                         .fillMaxWidth()
@@ -124,18 +184,17 @@ fun ExhibitionDetailScreen(modifier: Modifier = Modifier) {
                 Spacer(modifier.height(8.dp))
             }
 
-
             item {
                 Text(
-                    text = exhibition.title,
+                    text = state.exhibition.title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = modifier.padding(horizontal = 12.dp)
                 )
 
                 Text(
-                    text = exhibition.introduction,
-                    style = MaterialTheme.typography.titleLarge,
+                    text = state.exhibition.subTitle,
+                    style = MaterialTheme.typography.titleMedium,
                     modifier = modifier.padding(horizontal = 12.dp)
                 )
             }
@@ -160,7 +219,7 @@ fun ExhibitionDetailScreen(modifier: Modifier = Modifier) {
                     Text(
                         text = stringResource(
                             R.string.label_exhibition_spend_time,
-                            exhibition.hours
+                            state.exhibition.hours
                         ),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.tertiary
@@ -185,7 +244,7 @@ fun ExhibitionDetailScreen(modifier: Modifier = Modifier) {
                 Spacer(modifier.height(4.dp))
 
                 Text(
-                    text = exhibition.description,
+                    text = state.exhibition.description,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         lineHeight = 2.em,
                         lineBreak = LineBreak.Paragraph,
@@ -214,40 +273,15 @@ fun ExhibitionDetailScreen(modifier: Modifier = Modifier) {
                 ExhibitItems(
                     modifier = Modifier
                         .heightIn(200.dp, 1200.dp)
-                        .padding(horizontal = 12.dp)
+                        .padding(horizontal = 12.dp),
+                    navigateToExhibitDetailScreen = navigateToExhibitDetailScreen,
+                    exhibits = state.exhibits
                 )
             }
 
             item {
                 Spacer(Modifier.height(24.dp))
             }
-
-//            item {
-//                Button(
-//                    onClick = {
-//                        // TODO 已购买跳转， 未购买跳转购买逻辑
-//                    },
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .padding(horizontal = 12.dp),
-//                    shape = RoundedCornerShape(4.dp),
-//                ) {
-//                    // TODO 已购买跳转， 未购买跳转购买逻辑
-//                    Icon(
-//                        painter = painterResource(R.drawable.yen),
-//                        contentDescription = null,
-//                        modifier = Modifier.size(12.dp)
-//                    )
-//                    Text(
-//                        text = exhibition.spend,
-//                        modifier = Modifier.weight(1f),
-//                        fontWeight = FontWeight.ExtraBold,
-//                        style = MaterialTheme.typography.bodyLarge
-//                    )
-//                    Text(text = "购买此导览")
-//                }
-//            }
-
         }
     }
 }

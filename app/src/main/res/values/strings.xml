@@ -17,4 +17,10 @@
     <string name="title_exhibit_detail">展品详情</string>
     <string name="title_exhibit_detail_information">信息</string>
     <string name="title_exhibit_simplify_introduction">简介</string>
+    <string name="title_verify">验证</string>
+    <string name="content_verify_tip">我们已经将验证码发送至您的手机中，请注意查收。</string>
+    <string name="place_holder_search">请输入展览名称或展品名称</string>
+    <string name="purchase_guide_service">购买导览</string>
+    <string name="title_scan">扫一扫</string>
+    <string name="title_search_result">搜索结果</string>
 </resources>
