@@ -47,7 +47,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.guide.R
-import com.guide.ui.components.ExhibitItems
+import com.guide.ui.components.ExhibitSimplifyItems
 import com.guide.ui.destinations.ExhibitDetailScreenRouteDestination
 import com.guide.ui.exhibit.ExhibitDetailScreenNavArgs
 import com.guide.ui.theme.onPrimaryLight
@@ -57,12 +57,6 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
 data class ExhibitionDetailScreenNavArg(
     val id: Int = 1,
-    val picUrl: String = "",
-    val title: String = "",
-    val subTitle: String = "",
-    val hours: String = "",
-    val spend: String = "",
-    val description: String = ""
 )
 
 @Destination(
@@ -86,11 +80,15 @@ fun ExhibitionDetailScreenRoute(
             navigator.navigateUp()
         },
         navigateToExhibitDetailScreen = { index ->
+            val exhibition = state.value.exhibition
             navigator.navigate(
                 ExhibitDetailScreenRouteDestination(
                     ExhibitDetailScreenNavArgs(
-                        exhibitionId = state.value.exhibition.exhibitionId,
-                        initPage = index
+                        exhibitionId = exhibition.exhibitionId,
+                        initPage = index,
+                        exhibitionTitle = exhibition.title,
+                        exhibitionSubTitle = exhibition.subTitle,
+                        exhibitionPicUrl = exhibition.picUrl
                     )
                 )
             )
@@ -270,11 +268,13 @@ fun ExhibitionDetailScreen(
 
                 Spacer(modifier.height(18.dp))
 
-                ExhibitItems(
+                ExhibitSimplifyItems(
                     modifier = Modifier
                         .heightIn(200.dp, 1200.dp)
                         .padding(horizontal = 12.dp),
-                    navigateToExhibitDetailScreen = navigateToExhibitDetailScreen,
+                    navigateToExhibitDetailScreen = { index, _ ->
+                        navigateToExhibitDetailScreen(index)
+                    },
                     exhibits = state.exhibits
                 )
             }

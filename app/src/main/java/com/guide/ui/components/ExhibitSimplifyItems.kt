@@ -23,13 +23,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.guide.model.Exhibit
+import com.guide.model.ExhibitSimplifyInfo
 
 @Composable
-fun ExhibitItems(
+fun ExhibitSimplifyItems(
     modifier: Modifier = Modifier,
-    exhibits: List<Exhibit>,
-    navigateToExhibitDetailScreen: (Int) -> Unit
+    exhibits: List<ExhibitSimplifyInfo>,
+    navigateToExhibitDetailScreen: (Int, Int) -> Unit
 ) {
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Fixed(2),
@@ -40,8 +40,13 @@ fun ExhibitItems(
         itemsIndexed(
             exhibits
         ) { index, exhibit ->
-            ExhibitItem(
-                modifier = Modifier.clickable { navigateToExhibitDetailScreen(index) },
+            ExhibitionSimplifyItem(
+                modifier = Modifier.clickable {
+                    navigateToExhibitDetailScreen(
+                        index,
+                        exhibit.exhibitId
+                    )
+                },
                 exhibit = exhibit
             )
         }
@@ -49,7 +54,7 @@ fun ExhibitItems(
 }
 
 @Composable
-fun ExhibitItem(modifier: Modifier = Modifier, exhibit: Exhibit) {
+fun ExhibitionSimplifyItem(modifier: Modifier = Modifier, exhibit: ExhibitSimplifyInfo) {
     Column(
         modifier = modifier
     ) {
@@ -77,10 +82,10 @@ fun ExhibitItem(modifier: Modifier = Modifier, exhibit: Exhibit) {
             color = Color.Black.copy(alpha = .5f)
         )
         Spacer(Modifier.height(8.dp))
-//        Text(
-//            text = exhibit.belongTo,
-//            color = Color.Black.copy(alpha = .5f),
-//            style = MaterialTheme.typography.bodySmall,
-//        )
+        Text(
+            text = exhibit.exhibitionTitle,
+            color = Color.Black.copy(alpha = .5f),
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }

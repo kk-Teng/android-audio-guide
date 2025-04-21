@@ -31,11 +31,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.guide.R
 import com.guide.model.Exhibition
-import com.guide.ui.components.ExhibitItems
+import com.guide.ui.components.ExhibitSimplifyItems
 import com.guide.ui.components.exhibitions
-import com.guide.ui.destinations.ExhibitDetailScreenRouteDestination
 import com.guide.ui.destinations.ExhibitionDetailScreenRouteDestination
-import com.guide.ui.exhibit.ExhibitDetailScreenNavArgs
+import com.guide.ui.destinations.SingleExhibitDetailScreenRouteDestination
+import com.guide.ui.exhibit.SingleExhibitDetailScreenNavArgs
 import com.guide.ui.exhibition.ExhibitionDetailScreenNavArg
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -65,17 +65,19 @@ fun SearchScreenRoute(
         navigateToExhibitionDetailScreen = {
             navigator.navigate(
                 ExhibitionDetailScreenRouteDestination(
-                    ExhibitionDetailScreenNavArg()
+                    ExhibitionDetailScreenNavArg(id = it.exhibitionId)
                 )
             )
         },
         onBackwardIconClick = {
             navigator.navigateUp()
         },
-        navigateToExhibitDetailScreen = { index ->
-            navigator.navigate(ExhibitDetailScreenRouteDestination(
-                ExhibitDetailScreenNavArgs(exhibitionId = -1, initPage = -1)
-            ))
+        navigateToExhibitDetailScreen = { _, exhibitId ->
+            navigator.navigate(
+                SingleExhibitDetailScreenRouteDestination(
+                    SingleExhibitDetailScreenNavArgs(exhibitId = exhibitId)
+                )
+            )
         },
         state.value
     )
@@ -87,7 +89,7 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
     navigateToExhibitionDetailScreen: (Exhibition) -> Unit,
     onBackwardIconClick: () -> Unit,
-    navigateToExhibitDetailScreen: (Int) -> Unit,
+    navigateToExhibitDetailScreen: (Int, Int) -> Unit,
     state: SearchScreenState
 ) {
     val pagerState = rememberPagerState { searchTabs.size }
@@ -140,7 +142,7 @@ fun SearchScreen(
                         )
                     }
                 } else {
-                    ExhibitItems(
+                    ExhibitSimplifyItems(
                         exhibits = state.exhibits,
                         navigateToExhibitDetailScreen = navigateToExhibitDetailScreen
                     )
@@ -164,14 +166,14 @@ fun SearchContentIndicator(
     ) {
         Text(
             modifier = Modifier.clickable { onIndicatorClick(SearchTab.EXHIBITION) },
-            text = "展览 $exhibitionCount",
+            text = stringResource(R.string.tab_exhibition, exhibitionCount),
             color = if (searchTabs[currentPage] == SearchTab.EXHIBITION)
                 MaterialTheme.colorScheme.primary
             else Color.Unspecified
         )
         Text(
             modifier = Modifier.clickable { onIndicatorClick(SearchTab.EXHIBIT) },
-            text = "展品 $exhibitCount",
+            text = stringResource(R.string.tab_exhibit, exhibitCount),
             color = if (searchTabs[currentPage] == SearchTab.EXHIBIT) MaterialTheme.colorScheme.primary else Color.Unspecified
         )
     }

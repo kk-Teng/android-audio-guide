@@ -42,6 +42,7 @@ fun QRCodeScanner(
             val previewView = PreviewView(context)
             cameraProviderFuture.addListener({
                 val cameraProvider = cameraProviderFuture.get()
+                // set
                 val preview = Preview.Builder().setResolutionSelector(resolutionSelector)
                     .build()
                     .also {
@@ -63,9 +64,13 @@ fun QRCodeScanner(
                                 barcodeScanner.process(image)
                                     .addOnFailureListener { onQRCodeScannedFailure() }
                                     .addOnSuccessListener { barcodes ->
-                                        onQRCodeScanned(
+                                        val result =
                                             barcodes.find { it.displayValue != null }?.displayValue
                                                 ?: ""
+                                        if (result.isBlank() || result.isEmpty())
+                                            return@addOnSuccessListener
+                                        onQRCodeScanned(
+                                            result
                                         )
                                     }
                                     .addOnCompleteListener { imageProxy.close() }

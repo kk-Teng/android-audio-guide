@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.guide.data.remote.IAudioContentService
 import com.guide.model.Exhibition
+import com.guide.ui.loading.LoadingScreenManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,10 +35,12 @@ class MainScreenViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            LoadingScreenManager.showLoader()
             val response = remoteService.listAllExhibitions()
             _state.update {
                 it.copy(exhibitions = response.rows)
             }
+            LoadingScreenManager.hideLoader()
         }
     }
 

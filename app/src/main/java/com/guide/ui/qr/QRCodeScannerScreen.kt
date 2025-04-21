@@ -16,18 +16,35 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.guide.R
+import com.guide.ui.destinations.SingleExhibitDetailScreenRouteDestination
+import com.guide.ui.exhibit.SingleExhibitDetailScreenNavArgs
+import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
 
+@Destination
 @Composable
-fun QRCodeScannerScreenRoute(modifier: Modifier = Modifier) {
-    QRCodeScannerScreen()
+fun QRCodeScannerScreenRoute(
+    modifier: Modifier = Modifier,
+    navigator: DestinationsNavigator
+) {
+    QRCodeScannerScreen(
+        modifier = modifier,
+        onQRCodeScanned = { qrCode ->
+            navigator.navigate(
+                SingleExhibitDetailScreenRouteDestination(
+                    SingleExhibitDetailScreenNavArgs(exhibitId = qrCode.toInt())
+                )
+            )
+        }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QRCodeScannerScreen() {
+fun QRCodeScannerScreen(modifier: Modifier = Modifier, onQRCodeScanned: (String) -> Unit) {
     CenterAlignedTopAppBar(
-        modifier = Modifier
+        modifier = modifier
             .zIndex(2f)
             .padding(horizontal = 12.dp),
         colors = TopAppBarDefaults.topAppBarColors().copy(containerColor = Color.Transparent),
@@ -47,7 +64,7 @@ fun QRCodeScannerScreen() {
         })
     QRCodeScanner(
         modifier = Modifier.zIndex(1f),
-        onQRCodeScanned = {},
+        onQRCodeScanned = onQRCodeScanned,
         onQRCodeScannedFailure = {}
     )
 }

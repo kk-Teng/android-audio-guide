@@ -1,16 +1,17 @@
 package com.guide.common
 
-fun <T, U> copyProperties(source: T, targetClass: Class<U>): U {
-    val target = targetClass.getConstructor().newInstance()
-    val sourceProperties = (source as Any).javaClass.declaredFields
-    val targetProperties = targetClass.declaredFields
-    for (tf in targetProperties) {
-        val f = sourceProperties.find { tf.name == it.name }
-        if (f != null) {
-            tf.isAccessible = true
-            f.isAccessible = true
-            tf.set(target, f.get(source))
-        }
-    }
-    return target
+import android.annotation.SuppressLint
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.DurationUnit
+
+const val PHONE_NUMBER_REGEX = "^(13|14|15|16|17|18|19)\\d{9}$"
+const val VALIDATE_CODE_TIME_OUT_VALUE = 30
+const val VALIDATE_CODE_LENGTH = 4
+
+@SuppressLint("DefaultLocale")
+fun Long.toTime(): String  {
+    val minutes = this.milliseconds.toLong(DurationUnit.MINUTES)
+    val seconds = (this.milliseconds - minutes.minutes).toLong(DurationUnit.SECONDS)
+    return String.format("%02d:%02d", minutes, seconds)
 }

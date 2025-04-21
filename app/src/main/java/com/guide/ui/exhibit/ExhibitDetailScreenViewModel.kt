@@ -20,27 +20,33 @@ class ExhibitDetailScreenViewModel @Inject constructor(
     private val service: IAudioContentService
 ) : ViewModel() {
 
+    val navArgs = savedStateHandle.navArgs<ExhibitDetailScreenNavArgs>()
     private val _state = MutableStateFlow(ExhibitDetailScreenState())
     val state = _state.asStateFlow()
 
     fun init() {
-        val navArgs = savedStateHandle.navArgs<ExhibitDetailScreenNavArgs>()
         viewModelScope.launch {
             val response = service.listAllExhibitsByExhibitionId(navArgs.exhibitionId)
             _state.update {
                 it.copy(
                     exhibits = response.rows,
                     initPage = navArgs.initPage,
+                    exhibitionId = navArgs.exhibitionId,
+                    exhibitionPicUrl = navArgs.exhibitionPicUrl,
+                    exhibitionTitle = navArgs.exhibitionTitle,
+                    exhibitionSubTitle = navArgs.exhibitionSubTitle,
                 )
             }
         }
-
     }
-
 
 }
 
 data class ExhibitDetailScreenState(
-    val exhibits: List<Exhibit> = Exhibit.samples,
-    val initPage: Int = 0
+    val exhibits: List<Exhibit> = emptyList(),
+    val initPage: Int = 0,
+    val exhibitionId: Int = 0,
+    val exhibitionPicUrl: String = "",
+    val exhibitionTitle: String = "",
+    val exhibitionSubTitle: String = "",
 )

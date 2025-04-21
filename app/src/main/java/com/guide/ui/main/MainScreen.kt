@@ -27,6 +27,7 @@ import com.guide.model.Exhibition
 import com.guide.ui.components.SearchTextField
 import com.guide.ui.components.exhibitions
 import com.guide.ui.destinations.ExhibitionDetailScreenRouteDestination
+import com.guide.ui.destinations.QRCodeScannerScreenRouteDestination
 import com.guide.ui.destinations.SearchScreenRouteDestination
 import com.guide.ui.exhibition.ExhibitionDetailScreenNavArg
 import com.guide.ui.search.SearchScreenRouteNavArgs
@@ -51,20 +52,19 @@ fun MainScreenRoute(
                 ExhibitionDetailScreenRouteDestination(
                     ExhibitionDetailScreenNavArg(
                         id = exhibition.exhibitionId,
-                        picUrl = exhibition.picUrl,
-                        title = exhibition.title,
-                        subTitle = exhibition.subTitle,
-                        hours = exhibition.hours,
-                        spend = exhibition.spend,
-                        description = exhibition.description
                     )
                 )
             )
         },
         navigateToSearchScreen = { searchValue ->
-            navigator.navigate(SearchScreenRouteDestination(
-                SearchScreenRouteNavArgs(searchValue)
-            ))
+            navigator.navigate(
+                SearchScreenRouteDestination(
+                    SearchScreenRouteNavArgs(searchValue)
+                )
+            )
+        },
+        navigateToQrCodeScreen = {
+            navigator.navigate(QRCodeScannerScreenRouteDestination)
         },
         onEvent = viewModel::onEvent,
         state = state.value
@@ -77,8 +77,9 @@ fun MainScreen(
     modifier: Modifier = Modifier,
     navigateToExhibitionDetailScreen: (Exhibition) -> Unit,
     navigateToSearchScreen: (String) -> Unit,
+    navigateToQrCodeScreen: () -> Unit,
     onEvent: (MainScreenEvent) -> Unit,
-    state: MainScreenState
+    state: MainScreenState,
 ) {
     Scaffold(
         topBar = {
@@ -114,7 +115,7 @@ fun MainScreen(
                             )
                             .padding(16.dp)
                             .clickable {
-                                // TODO
+                                navigateToQrCodeScreen()
                             }
                     ) {
                         Icon(
