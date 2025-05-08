@@ -1,5 +1,6 @@
 package com.guide.model
 
+
 data class Exhibit(
     val picUrl: String = "",
     val era: String = "",
@@ -7,6 +8,7 @@ data class Exhibit(
     val information: String = "",
     val introduction: String = "",
     val exhibitionId: Int = 1,
+    val audioUrl: String = ""
 )
 
 data class ExhibitSimplifyInfo(
@@ -18,6 +20,7 @@ data class ExhibitSimplifyInfo(
     val exhibitionTitle: String,
 )
 
+
 data class ExhibitDetail(
     val picUrl: String = "",
     val era: String = "",
@@ -27,6 +30,7 @@ data class ExhibitDetail(
     val exhibitionId: Int = 1,
     val exhibitionTitle: String = "",
     val exhibitionSubTitle: String = "",
-    val exhibitionPicUrl: String = ""
+    val exhibitionPicUrl: String = "",
+    val audioUrl: String = "",
 )
 

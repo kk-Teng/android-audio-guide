@@ -3,14 +3,12 @@ package com.guide.ui.player
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import com.guide.common.toTime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,48 +18,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-val dummyMediaItems = listOf(
-    MediaItem
-        .Builder()
-        .setUri(
-            "https://lv-sycdn.kuwo.cn/d7317e50036fc82a84c17ac4790dae36/68050e53/resource/30106/trackmedia/M5000031QUE91Lllm2.mp3?bitrate$128&from=vip"
-        )
-        .setMediaId("media-1")
-        .setMediaMetadata(
-            MediaMetadata
-                .Builder()
-                .setArtist("artist")
-                .setTitle("title")
-                .setArtworkUri("https://www.dpm.org.cn/Uploads/Picture/2024/09/29/s66f8ee2e2dc48.jpg".toUri())
-                .setSubtitle("sub title")
-                .build()
-        )
-        .build(),
-    MediaItem
-        .Builder()
-        .setUri(
-            "https://ra-sycdn.kuwo.cn/be69f3ead9038cdcbf1c679be3e8f576/680520df/resource/n1/128/98/87/2474261104.mp3?bitrate$128&from=vip"
-        )
-        .setMediaId("media-2")
-        .setMediaMetadata(
-            MediaMetadata
-                .Builder()
-                .setArtist("artist")
-                .setTitle("title")
-                .setArtworkUri("https://www.dpm.org.cn/Uploads/Picture/2024/09/29/s66f8ee2e2dc48.jpg".toUri())
-                .setSubtitle("sub title")
-                .build()
-        )
-        .build()
-)
-
 @OptIn(SavedStateHandleSaveableApi::class)
 @HiltViewModel
 class GuideAudioViewModel @Inject constructor(
     private val guideAudioListener: GuideAudioListener,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
-
 
     var duration by savedStateHandle.saveable { mutableLongStateOf(0L) }
     var progress by savedStateHandle.saveable { mutableFloatStateOf(0f) }
@@ -74,10 +36,12 @@ class GuideAudioViewModel @Inject constructor(
     init {
         // init state from player
         initStateFromPlayer()
-        guideAudioListener.setMediaItems(
-            mediaItems = dummyMediaItems
-        )
     }
+
+    fun setMediaItems(mediaItems: List<MediaItem>) {
+        guideAudioListener.setMediaItems(mediaItems)
+    }
+
 
     // bind events to player
     fun bindUiEventToPlayer(uiEvent: UiEvent) = viewModelScope.launch {
@@ -95,7 +59,7 @@ class GuideAudioViewModel @Inject constructor(
             }
 
             is UiEvent.SeekTo -> {
-                guideAudioListener.onPlayerEvents(playerEvent = PlayerEvent.SeekTo)
+                guideAudioListener.onPlayerEvents(playerEvent = PlayerEvent.SeekTo(-1))
             }
 
             UiEvent.SeekToNext -> {
@@ -103,7 +67,11 @@ class GuideAudioViewModel @Inject constructor(
             }
 
             is UiEvent.SelectedAudioChange -> {
-                // TODO
+                guideAudioListener.onPlayerEvents(
+                    playerEvent = PlayerEvent.SelectedAudioChange(
+                        uiEvent.index
+                    )
+                )
             }
 
             is UiEvent.UpdateProgress -> {
@@ -128,6 +96,7 @@ class GuideAudioViewModel @Inject constructor(
             guideAudioListener.audioState.collectLatest { audioState ->
                 when (audioState) {
                     is AudioState.Buffering -> {
+                        _uiState.update { UiState.Buffering }
                         updateProgressAndProgressString(audioState.progress)
                     }
 
@@ -177,4 +146,5 @@ sealed interface UiEvent {
 sealed class UiState {
     object Initial : UiState()
     object Ready : UiState()
+    object Buffering : UiState()
 }

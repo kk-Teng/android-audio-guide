@@ -27,10 +27,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "BASE_URL", "\"http://192.168.0.103:8080/\"")
+            buildConfigField("String", "BASE_URL", "\"http://192.168.0.101:8080/\"")
+            buildConfigField("String", "CLIENT_ID", "428a8310cd442757ae699df5d894f051")
         }
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://192.168.0.103:8080/\"")
+            buildConfigField("String", "BASE_URL", "\"http://192.168.0.101:8080/\"")
+            buildConfigField("String", "CLIENT_ID", "\"428a8310cd442757ae699df5d894f051\"")
         }
     }
     compileOptions {
@@ -110,11 +112,11 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.6.1")
     implementation("androidx.media3:media3-exoplayer-dash:1.6.1")
     implementation("androidx.media3:media3-ui:1.6.1")
-    implementation ("androidx.media3:media3-common:1.6.1")
+    implementation("androidx.media3:media3-common:1.6.1")
 
     implementation("androidx.media3:media3-session:1.6.1")
     implementation(libs.androidx.legacy.support.v4)
 
     implementation("com.github.bumptech.glide:glide:4.15.1")
-    implementation ("com.google.accompanist:accompanist-permissions:0.30.0")
+    implementation("com.google.accompanist:accompanist-permissions:0.30.0")
 }

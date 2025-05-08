@@ -49,7 +49,10 @@ import coil3.request.crossfade
 import com.guide.R
 import com.guide.ui.components.ExhibitSimplifyItems
 import com.guide.ui.destinations.ExhibitDetailScreenRouteDestination
+import com.guide.ui.destinations.PhoneLoginScreenRouteDestination
 import com.guide.ui.exhibit.ExhibitDetailScreenNavArgs
+import com.guide.ui.loading.LoadingScreen
+import com.guide.ui.loading.LoadingScreenManager
 import com.guide.ui.theme.onPrimaryLight
 import com.guide.ui.theme.primaryLight
 import com.ramcosta.composedestinations.annotation.Destination
@@ -65,13 +68,19 @@ data class ExhibitionDetailScreenNavArg(
 @Composable
 fun ExhibitionDetailScreenRoute(
     modifier: Modifier = Modifier,
-    navigator: DestinationsNavigator
+    navigator: DestinationsNavigator,
 ) {
     val viewModel = hiltViewModel<ExhibitionDetailViewModel>()
     val state = viewModel.state.collectAsStateWithLifecycle()
+    val isLogin = viewModel.authorizationManager.hasLogin()
 
     LaunchedEffect(Unit) {
         viewModel.init()
+    }
+
+    if (LoadingScreenManager.isLoading.value) {
+        LoadingScreen()
+        return
     }
 
     ExhibitionDetailScreen(
@@ -80,6 +89,11 @@ fun ExhibitionDetailScreenRoute(
             navigator.navigateUp()
         },
         navigateToExhibitDetailScreen = { index ->
+            if (!isLogin) {
+                navigator.navigate(PhoneLoginScreenRouteDestination)
+                return@ExhibitionDetailScreen
+            }
+            // TODO 查看有没有购买
             val exhibition = state.value.exhibition
             navigator.navigate(
                 ExhibitDetailScreenRouteDestination(
@@ -93,7 +107,12 @@ fun ExhibitionDetailScreenRoute(
                 )
             )
         },
-        state = state.value
+        state = state.value,
+        onPurchaseButtonClick = {
+            if (!isLogin)
+                navigator.navigate(PhoneLoginScreenRouteDestination)
+            // TODO
+        }
     )
 }
 
@@ -103,7 +122,8 @@ fun ExhibitionDetailScreen(
     modifier: Modifier = Modifier,
     onBackwardIconClick: () -> Unit,
     navigateToExhibitDetailScreen: (Int) -> Unit,
-    state: ExhibitionDetailScreenState
+    state: ExhibitionDetailScreenState,
+    onPurchaseButtonClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -126,7 +146,11 @@ fun ExhibitionDetailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(84.dp)
-                    .shadow(elevation = 1.dp, clip = true)
+                    .shadow(
+                        elevation = 1.dp,
+                        spotColor = Color.Black.copy(alpha = .21f),
+                        ambientColor = Color.Black.copy(.2f)
+                    )
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -143,7 +167,7 @@ fun ExhibitionDetailScreen(
                 )
                 Button(
                     onClick = {
-                        // TODO
+                        onPurchaseButtonClick()
                     },
                     modifier = Modifier
                         .background(

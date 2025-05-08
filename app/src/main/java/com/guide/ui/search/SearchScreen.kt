@@ -34,6 +34,7 @@ import com.guide.model.Exhibition
 import com.guide.ui.components.ExhibitSimplifyItems
 import com.guide.ui.components.exhibitions
 import com.guide.ui.destinations.ExhibitionDetailScreenRouteDestination
+import com.guide.ui.destinations.PhoneLoginScreenRouteDestination
 import com.guide.ui.destinations.SingleExhibitDetailScreenRouteDestination
 import com.guide.ui.exhibit.SingleExhibitDetailScreenNavArgs
 import com.guide.ui.exhibition.ExhibitionDetailScreenNavArg
@@ -73,6 +74,10 @@ fun SearchScreenRoute(
             navigator.navigateUp()
         },
         navigateToExhibitDetailScreen = { _, exhibitId ->
+            if (!viewModel.authorizationManager.hasLogin()) {
+                navigator.navigate(PhoneLoginScreenRouteDestination)
+                return@SearchScreen
+            }
             navigator.navigate(
                 SingleExhibitDetailScreenRouteDestination(
                     SingleExhibitDetailScreenNavArgs(exhibitId = exhibitId)
@@ -137,7 +142,14 @@ fun SearchScreen(
                 if (searchTabs[index] == SearchTab.EXHIBITION) {
                     LazyColumn {
                         exhibitions(
-                            exhibitions = state.exhibitions,
+                            exhibitions = state.exhibitions.map {
+                                Exhibition(
+                                    title = it.title,
+                                    subTitle = it.subTitle,
+                                    picUrl = it.picUrl,
+                                    exhibitionId = it.exhibitionId
+                                )
+                            },
                             navigateToExhibitionDetailScreen = navigateToExhibitionDetailScreen
                         )
                     }

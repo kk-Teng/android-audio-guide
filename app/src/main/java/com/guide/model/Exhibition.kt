@@ -2,6 +2,13 @@ package com.guide.model
 
 import kotlinx.serialization.Serializable
 
+data class ExhibitionSimplifyInfo(
+    val exhibitionId: Int,
+    val title: String,
+    val subTitle: String,
+    val picUrl: String
+)
+
 @Serializable
 data class Exhibition(
     val exhibitionId: Int = 1,

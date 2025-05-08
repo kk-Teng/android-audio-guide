@@ -24,24 +24,28 @@ class SingleExhibitDetailViewModel @Inject constructor(
 
     val state = _state.asStateFlow()
 
-    fun init() {
+    fun init(callback: () -> Unit) {
         viewModelScope.launch {
             val exhibitResponse = service.getExhibitDetailById(navArgs.exhibitId)
-            _state.update {
-                val data = exhibitResponse.data
-                it.copy(
-                    exhibit = Exhibit(
-                        picUrl = data.picUrl,
-                        era = data.era,
-                        title = data.title,
-                        information = data.information,
-                        introduction = data.introduction,
-                        exhibitionId = data.exhibitionId
-                    ),
-                    exhibitionPicUrl = data.exhibitionPicUrl,
-                    exhibitionTitle = data.exhibitionTitle,
-                    exhibitionSubTitle = data.exhibitionSubTitle
-                )
+            if (exhibitResponse.code == 200) {
+                _state.update {
+                    val data = exhibitResponse.data
+                    it.copy(
+                        exhibit = Exhibit(
+                            picUrl = data.picUrl,
+                            era = data.era,
+                            title = data.title,
+                            information = data.information,
+                            introduction = data.introduction,
+                            exhibitionId = data.exhibitionId
+                        ),
+                        exhibitionPicUrl = data.exhibitionPicUrl,
+                        exhibitionTitle = data.exhibitionTitle,
+                        exhibitionSubTitle = data.exhibitionSubTitle
+                    )
+                }
+            } else {
+                callback.invoke()
             }
         }
     }

@@ -35,8 +35,6 @@ class GuideAudioListener @Inject constructor(
 
     suspend fun onPlayerEvents(
         playerEvent: PlayerEvent,
-        selectedAudioIndex: Int = -1,
-        seekToPosition: Long = 0L
     ) {
         when (playerEvent) {
             PlayerEvent.Backward -> exoPlayer.seekBack()
@@ -44,15 +42,19 @@ class GuideAudioListener @Inject constructor(
             PlayerEvent.PlayOrPause -> playOrPause()
 
             // 同样的功能为什么写两次
-            PlayerEvent.SeekTo -> exoPlayer.seekTo(seekToPosition)
+            is PlayerEvent.SeekTo -> exoPlayer.seekTo(playerEvent.seekToPosition)
             PlayerEvent.SeekToNext -> exoPlayer.seekToNext()
-            PlayerEvent.SelectedAudioChange -> {
-                if (selectedAudioIndex == exoPlayer.currentMediaItemIndex) {
+            is PlayerEvent.SelectedAudioChange -> {
+                Log.d("testing", "onPlayerEvents: ${playerEvent.selectedAudioIndex}")
+                if (playerEvent.selectedAudioIndex < 0)
+                    return
+                if (playerEvent.selectedAudioIndex == exoPlayer.currentMediaItemIndex) {
                     playOrPause()
                 } else {
-                    exoPlayer.seekToDefaultPosition(selectedAudioIndex)
+                    exoPlayer.seekToDefaultPosition(playerEvent.selectedAudioIndex)
                     _audioState.update { AudioState.Playing(true) }
                     exoPlayer.playWhenReady = true
+                    exoPlayer.prepare()
                     startProgressUpdate()
                 }
             }
@@ -68,7 +70,6 @@ class GuideAudioListener @Inject constructor(
     }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
-        // TODO 可以知道加载进度
         if (playbackState == Player.STATE_BUFFERING) {
             _audioState.update { AudioState.Buffering(exoPlayer.currentPosition) }
         }
@@ -91,7 +92,6 @@ class GuideAudioListener @Inject constructor(
     }
 
     private suspend fun playOrPause() = with(exoPlayer) {
-        Log.d("testing", "playOrPause: ${exoPlayer.isPlaying}")
         if (isPlaying) {
             pause()
             stopProgressUpdate()
@@ -117,18 +117,18 @@ class GuideAudioListener @Inject constructor(
 
     fun setMediaItems(mediaItems: List<MediaItem>) {
         exoPlayer.setMediaItems(mediaItems)
-        exoPlayer.prepare()
+//        exoPlayer.prepare()
     }
 
 }
 
 sealed interface PlayerEvent {
     object PlayOrPause : PlayerEvent
-    object SelectedAudioChange : PlayerEvent
+    data class SelectedAudioChange(val selectedAudioIndex: Int) : PlayerEvent
     object SeekToNext : PlayerEvent
     object Backward : PlayerEvent
     object Forward : PlayerEvent
-    object SeekTo : PlayerEvent
+    data class SeekTo(val seekToPosition: Long) : PlayerEvent
     object Stop : PlayerEvent
     data class UpdateProgress(val progress: Float) : PlayerEvent
 }

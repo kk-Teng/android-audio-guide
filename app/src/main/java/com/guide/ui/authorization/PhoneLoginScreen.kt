@@ -13,16 +13,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -66,7 +60,6 @@ fun PhoneLoginScreen(
     updatePhoneNumber: (String) -> Unit,
     navigateToVerifyCodeScreen: () -> Unit
 ) {
-    var sliderPosition by remember { mutableStateOf(0f) }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -120,15 +113,5 @@ fun PhoneLoginScreen(
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
-
-        Slider(
-            value = sliderPosition,
-            steps = 5,
-            onValueChange = { range -> sliderPosition = range },
-            onValueChangeFinished = {
-                // launch some business logic update with the state you hold
-                // viewModel.updateSelectedSliderValue(sliderPosition)
-            },
-        )
     }
 }

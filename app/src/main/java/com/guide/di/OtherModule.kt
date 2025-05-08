@@ -1,6 +1,7 @@
 package com.guide.di
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C.AUDIO_CONTENT_TYPE_MUSIC
@@ -15,6 +16,7 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaSession
+import com.guide.data.local.AuthorizationManager
 import com.guide.ui.player.GuideAudioListener
 import com.guide.ui.player.GuideAudioNotificationManager
 import dagger.Module
@@ -35,13 +37,6 @@ object OtherModule {
             .setContentType(AUDIO_CONTENT_TYPE_MUSIC)
             .setUsage(USAGE_MEDIA)
             .build()
-
-    @OptIn(UnstableApi::class)
-    fun test(
-        @ApplicationContext context: Context,
-    ) {
-
-    }
 
     @OptIn(UnstableApi::class)
     @Singleton
@@ -88,5 +83,18 @@ object OtherModule {
     fun providesAudioListener(
         exoPlayer: ExoPlayer
     ): GuideAudioListener = GuideAudioListener(exoPlayer)
+
+
+    @Singleton
+    @Provides
+    fun providesSharedPreference(
+        @ApplicationContext context: Context
+    ) = context.getSharedPreferences("com.guide.MainActivity", Context.MODE_PRIVATE)
+
+    @Singleton
+    @Provides
+    fun providesAuthorizationManager(
+        sharedPreferences: SharedPreferences
+    ) = AuthorizationManager(sharedPreferences)
 
 }

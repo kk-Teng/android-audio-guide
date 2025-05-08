@@ -2,8 +2,9 @@ package com.guide.ui.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.guide.data.local.AuthorizationManager
 import com.guide.data.remote.IAudioContentService
-import com.guide.model.Exhibition
+import com.guide.model.ExhibitionSimplifyInfo
 import com.guide.ui.loading.LoadingScreenManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +15,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainScreenViewModel @Inject constructor(
-    remoteService: IAudioContentService
+    val authorizationManager: AuthorizationManager,
+    remoteService: IAudioContentService,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MainScreenState())
@@ -48,5 +50,5 @@ class MainScreenViewModel @Inject constructor(
 
 data class MainScreenState(
     val searchValue: String = "",
-    val exhibitions: List<Exhibition> = Exhibition.exhibitions
+    val exhibitions: List<ExhibitionSimplifyInfo> = emptyList()
 )

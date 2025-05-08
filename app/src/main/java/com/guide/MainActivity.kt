@@ -28,6 +28,14 @@ class MainActivity : ComponentActivity() {
     }
 
 
+    /**
+     *   dependenciesContainerBuilder = {
+     *                             dependency(SessionScreenRouteDestination) { timerService }
+     *                         }
+     *
+     */
+
+
 //    @OptIn(ExperimentalPermissionsApi::class)
 //    @Composable
 //    fun TestGuideAudioPlayer(modifier: Modifier = Modifier) {

@@ -131,7 +131,14 @@ fun MainScreen(
             }
 
             exhibitions(
-                exhibitions = state.exhibitions,
+                exhibitions = state.exhibitions.map {
+                    Exhibition(
+                        title = it.title,
+                        subTitle = it.subTitle,
+                        picUrl = it.picUrl,
+                        exhibitionId = it.exhibitionId
+                    )
+                },
                 navigateToExhibitionDetailScreen = navigateToExhibitionDetailScreen
             )
         }

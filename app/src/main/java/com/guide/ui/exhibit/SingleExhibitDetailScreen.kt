@@ -18,6 +18,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.guide.R
 import com.guide.ui.components.ExhibitDetail
+import com.guide.ui.destinations.ExhibitionDetailScreenRouteDestination
+import com.guide.ui.destinations.PhoneLoginScreenRouteDestination
+import com.guide.ui.exhibition.ExhibitionDetailScreenNavArg
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
@@ -37,7 +40,9 @@ fun SingleExhibitDetailScreenRoute(
     val state = viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
-        viewModel.init()
+        viewModel.init(callback = {
+            navigator.navigate(PhoneLoginScreenRouteDestination)
+        })
     }
 
     SingleExhibitDetailScreen(
@@ -45,6 +50,13 @@ fun SingleExhibitDetailScreenRoute(
         state = state.value,
         onNavigateBack = {
             navigator.navigateUp()
+        },
+        onExhibitionClick = { exhibitionId ->
+            navigator.navigate(
+                ExhibitionDetailScreenRouteDestination(
+                    ExhibitionDetailScreenNavArg(exhibitionId)
+                )
+            )
         },
     )
 }
@@ -55,7 +67,8 @@ fun SingleExhibitDetailScreenRoute(
 fun SingleExhibitDetailScreen(
     modifier: Modifier = Modifier,
     state: SingleExhibitDetailState,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onExhibitionClick: (Int) -> Unit
 ) {
     Scaffold(
         modifier = modifier,
@@ -86,7 +99,7 @@ fun SingleExhibitDetailScreen(
                 exhibitionTitle = state.exhibitionTitle,
                 exhibitionPicUrl = state.exhibitionPicUrl,
                 exhibitionSubTitle = state.exhibitionSubTitle,
-                onExhibitionClick = {},
+                onExhibitionClick = { onExhibitionClick(state.exhibit.exhibitionId) },
             )
         }
     }

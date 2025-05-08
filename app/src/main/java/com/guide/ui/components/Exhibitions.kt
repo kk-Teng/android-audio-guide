@@ -1,7 +1,5 @@
 package com.guide.ui.components
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +20,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -44,7 +41,7 @@ fun LazyListScope.exhibitions(
     ) { exhibition ->
         ExhibitionItem(
             exhibition = exhibition,
-            modifier = Modifier.clickable { navigateToExhibitionDetailScreen(exhibition) }
+            onExhibitionItemButtonClick = { navigateToExhibitionDetailScreen(exhibition) }
         )
         Spacer(Modifier.height(itemSpace))
     }
@@ -54,6 +51,7 @@ fun LazyListScope.exhibitions(
 fun ExhibitionItem(
     modifier: Modifier = Modifier,
     exhibition: Exhibition,
+    onExhibitionItemButtonClick: () -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -91,11 +89,11 @@ fun ExhibitionItem(
             }
             Button(
                 onClick = {
-                    // TODO
+                    onExhibitionItemButtonClick()
                 },
                 shape = RoundedCornerShape(8)
             ) {
-                Text(text = stringResource(R.string.purchase_guide_service))
+                Text(text = stringResource(R.string.for_guide_service_detail))
             }
         }
     }

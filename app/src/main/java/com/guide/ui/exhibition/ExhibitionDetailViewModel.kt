@@ -3,6 +3,7 @@ package com.guide.ui.exhibition
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.guide.data.local.AuthorizationManager
 import com.guide.data.remote.IAudioContentService
 import com.guide.model.ExhibitSimplifyInfo
 import com.guide.model.Exhibition
@@ -18,7 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ExhibitionDetailViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val service: IAudioContentService
+    private val service: IAudioContentService,
+    val authorizationManager: AuthorizationManager
 ) : ViewModel() {
 
     private val navArg = savedStateHandle.navArgs<ExhibitionDetailScreenNavArg>()
@@ -49,6 +51,7 @@ class ExhibitionDetailViewModel @Inject constructor(
             _state.update {
                 it.copy(exhibits = exhibitsResponse.rows)
             }
+            LoadingScreenManager.hideLoader()
         }
     }
 

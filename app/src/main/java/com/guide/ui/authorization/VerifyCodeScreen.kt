@@ -36,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.guide.R
 import com.guide.common.VALIDATE_CODE_LENGTH
+import com.guide.data.local.AuthorizationManager
 import com.guide.ui.components.PinViewType
 import com.guide.ui.components.SwiftAuth
 import com.ramcosta.composedestinations.annotation.Destination
@@ -53,7 +54,7 @@ data class VerifyCodeScreenRouteNavArgs(
 @Composable
 fun VerifyCodeScreenRoute(
     modifier: Modifier = Modifier,
-    navigator: DestinationsNavigator
+    navigator: DestinationsNavigator,
 ) {
     val viewModel = hiltViewModel<VerifyCodeScreenViewModel>()
     val state = viewModel.state.collectAsStateWithLifecycle()
@@ -65,6 +66,12 @@ fun VerifyCodeScreenRoute(
         navigateBack = {
             navigator.navigateUp()
         },
+        onCompleteNumbers = { _ ->
+            viewModel.onEvent(VerifyCodeScreenEvent.Login(callback = {
+                navigator.popBackStack()
+                navigator.navigateUp()
+            }))
+        },
     )
 }
 
@@ -75,10 +82,11 @@ fun VerifyCodeScreen(
     state: VerifyCodeScreenState,
     onEvent: (VerifyCodeScreenEvent) -> Unit,
     navigateBack: () -> Unit,
+    onCompleteNumbers: (Int) -> Unit,
 ) {
 
     LaunchedEffect(Unit) {
-        onEvent(VerifyCodeScreenEvent.StartTimer)
+        onEvent(VerifyCodeScreenEvent.GetSmsCode)
     }
 
     Scaffold(
@@ -132,9 +140,7 @@ fun VerifyCodeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 otpValue = state.verifyCode,
                 onOtpTextChange = { onEvent(VerifyCodeScreenEvent.VerifyCodeValueChange(it)) },
-                onCompletedNumbers = {
-                    // TODO 验证码验证逻辑 页面跳转逻辑
-                },
+                onCompletedNumbers = onCompleteNumbers,
                 pinCount = VALIDATE_CODE_LENGTH,
                 outLineChar = PinViewType.UNDERLINE
             )
@@ -142,7 +148,7 @@ fun VerifyCodeScreen(
             ResendCodeButton(
                 modifier = Modifier.fillMaxWidth(),
                 resend = {
-                    onEvent(VerifyCodeScreenEvent.StartTimer)
+                    onEvent(VerifyCodeScreenEvent.GetSmsCode)
                 },
                 currentDuration = state.duration,
                 isTimerCounting = state.isTimerCounting
