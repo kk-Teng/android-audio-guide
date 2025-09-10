@@ -12,7 +12,7 @@ class AuthorizationManager(
 
     fun saveToken(token: String) {
         preference.edit().apply {
-            putString(tokenKey, token);
+            putString(tokenKey, token)
             apply()
         }
     }

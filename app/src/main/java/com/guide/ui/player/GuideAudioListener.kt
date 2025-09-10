@@ -1,6 +1,5 @@
 package com.guide.ui.player
 
-import android.util.Log
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import kotlinx.coroutines.CoroutineScope
@@ -27,10 +26,11 @@ class GuideAudioListener @Inject constructor(
         exoPlayer.addListener(this)
     }
 
-    fun setMediaItem(mediaItem: MediaItem) {
+    fun setMediaItem(mediaItem: MediaItem, repeatMode: Int = Player.REPEAT_MODE_OFF) {
         exoPlayer.setMediaItem(mediaItem)
-        exoPlayer.repeatMode = Player.REPEAT_MODE_ONE
+        exoPlayer.repeatMode = repeatMode
         exoPlayer.prepare()
+        exoPlayer.play()
     }
 
     suspend fun onPlayerEvents(
@@ -45,18 +45,13 @@ class GuideAudioListener @Inject constructor(
             is PlayerEvent.SeekTo -> exoPlayer.seekTo(playerEvent.seekToPosition)
             PlayerEvent.SeekToNext -> exoPlayer.seekToNext()
             is PlayerEvent.SelectedAudioChange -> {
-                Log.d("testing", "onPlayerEvents: ${playerEvent.selectedAudioIndex}")
-                if (playerEvent.selectedAudioIndex < 0)
+                if (playerEvent.selectedAudioIndex < 0 || playerEvent.selectedAudioIndex == exoPlayer.currentMediaItemIndex)
                     return
-                if (playerEvent.selectedAudioIndex == exoPlayer.currentMediaItemIndex) {
-                    playOrPause()
-                } else {
-                    exoPlayer.seekToDefaultPosition(playerEvent.selectedAudioIndex)
-                    _audioState.update { AudioState.Playing(true) }
-                    exoPlayer.playWhenReady = true
-                    exoPlayer.prepare()
-                    startProgressUpdate()
-                }
+                exoPlayer.seekToDefaultPosition(playerEvent.selectedAudioIndex)
+                _audioState.update { AudioState.Playing(true) }
+                exoPlayer.playWhenReady = true
+                exoPlayer.prepare()
+                startProgressUpdate()
             }
 
             PlayerEvent.Stop -> {
@@ -76,10 +71,12 @@ class GuideAudioListener @Inject constructor(
         if (playbackState == Player.STATE_READY) {
             _audioState.update { AudioState.Ready(exoPlayer.duration) }
         }
+        if (playbackState == Player.STATE_ENDED) {
+            _audioState.update { AudioState.END }
+        }
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
-        Log.d("testing", "onIsPlayingChanged: $isPlaying")
         _audioState.update { AudioState.Playing(isPlaying = isPlaying) }
         _audioState.update { AudioState.CurrentPlaying(exoPlayer.currentMediaItemIndex) }
         if (isPlaying) {
@@ -140,4 +137,5 @@ sealed interface AudioState {
     data class Buffering(val progress: Long) : AudioState
     data class Playing(val isPlaying: Boolean) : AudioState
     data class CurrentPlaying(val mediaItemIndex: Int) : AudioState
+    object END : AudioState
 }

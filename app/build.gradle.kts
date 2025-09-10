@@ -27,12 +27,16 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("String", "BASE_URL", "\"http://192.168.0.101:8080/\"")
-            buildConfigField("String", "CLIENT_ID", "428a8310cd442757ae699df5d894f051")
+            buildConfigField("String", "BASE_URL", "\"http://192.168.110.10:8080/\"")
+            buildConfigField("String", "CLIENT_ID", "\"428a8310cd442757ae699df5d894f051\"")
+            buildConfigField("String", "WX_APP_ID", "\"wx8397f8696b538317\"")
+            buildConfigField("String", "PARTNER_ID", "\"1473426802\"")
         }
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://192.168.0.101:8080/\"")
+            buildConfigField("String", "BASE_URL", "\"http://192.168.110.10:8080/\"")
             buildConfigField("String", "CLIENT_ID", "\"428a8310cd442757ae699df5d894f051\"")
+            buildConfigField("String", "PARTNER_ID", "\"1473426802\"")
+            buildConfigField("String", "WX_APP_ID", "\"wx8397f8696b538317\"")
         }
     }
     compileOptions {
@@ -119,4 +123,7 @@ dependencies {
 
     implementation("com.github.bumptech.glide:glide:4.15.1")
     implementation("com.google.accompanist:accompanist-permissions:0.30.0")
+
+    // wx
+    implementation("com.tencent.mm.opensdk:wechat-sdk-android-without-mta:+")
 }

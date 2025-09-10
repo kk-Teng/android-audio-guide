@@ -28,8 +28,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -107,7 +109,6 @@ fun ExhibitDetailItem(
     exhibitionSubTitle: String = "",
     onExhibitionClick: (() -> Unit)? = null,
 ) {
-    // TODO 字体行高
     Row(
         modifier = modifier,
     ) {
@@ -122,7 +123,10 @@ fun ExhibitDetailItem(
         if (textContent != null) {
             Text(
                 text = textContent,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    lineHeight = 1.8.em,
+                    lineBreak = LineBreak.Paragraph
+                ),
                 color = Color.Black.copy(alpha = .5f),
                 modifier = Modifier.weight(.7f),
             )

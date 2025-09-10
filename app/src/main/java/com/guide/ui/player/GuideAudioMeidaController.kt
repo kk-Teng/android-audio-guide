@@ -46,7 +46,8 @@ fun GuideAudioMediaController(
     isPlaying: Boolean,
     isLoading: Boolean,
     onPlayOrPause: () -> Unit,
-    onNextIconClick: () -> Unit
+    onNextIconClick: () -> Unit = {},
+    isDisplayNextIconButton: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -111,15 +112,17 @@ fun GuideAudioMediaController(
                 }
             }
             Spacer(Modifier.width(8.dp))
-            IconButton(
-                onClick = { onNextIconClick() }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.media_arrow_forward),
-                    contentDescription = null,
-                    modifier = Modifier.scale(.7f),
-                    tint = MaterialTheme.colorScheme.primary.copy(alpha = .4f)
-                )
+            if (isDisplayNextIconButton) {
+                IconButton(
+                    onClick = { onNextIconClick() }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.media_arrow_forward),
+                        contentDescription = null,
+                        modifier = Modifier.scale(.7f),
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = .4f)
+                    )
+                }
             }
         }
         Spacer(Modifier.height(4.dp))

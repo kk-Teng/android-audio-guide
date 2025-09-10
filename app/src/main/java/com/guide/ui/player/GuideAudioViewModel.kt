@@ -1,5 +1,6 @@
 package com.guide.ui.player
 
+import android.util.Log
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -9,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import com.guide.common.toTime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +38,10 @@ class GuideAudioViewModel @Inject constructor(
     init {
         // init state from player
         initStateFromPlayer()
+    }
+
+    fun setMediaItem(mediaItem: MediaItem, repeatMode: Int = Player.REPEAT_MODE_OFF) {
+        guideAudioListener.setMediaItem(mediaItem, repeatMode)
     }
 
     fun setMediaItems(mediaItems: List<MediaItem>) {
@@ -67,6 +73,7 @@ class GuideAudioViewModel @Inject constructor(
             }
 
             is UiEvent.SelectedAudioChange -> {
+                Log.d("testing", "bindUiEventToPlayer: ${uiEvent.index}")
                 guideAudioListener.onPlayerEvents(
                     playerEvent = PlayerEvent.SelectedAudioChange(
                         uiEvent.index
@@ -119,6 +126,10 @@ class GuideAudioViewModel @Inject constructor(
                         duration = audioState.duration
                         _uiState.update { UiState.Ready }
                     }
+
+                    AudioState.END -> {
+                        _uiState.update { UiState.END }
+                    }
                 }
             }
         }
@@ -147,4 +158,5 @@ sealed class UiState {
     object Initial : UiState()
     object Ready : UiState()
     object Buffering : UiState()
+    object END : UiState()
 }

@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -43,7 +44,7 @@ import com.guide.ui.player.UiEvent
 import com.guide.ui.player.UiState
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 data class ExhibitDetailScreenNavArgs(
     val exhibitionId: Int,
@@ -73,25 +74,11 @@ fun ExhibitDetailScreenRoute(
                 navigator.navigate(PhoneLoginScreenRouteDestination)
             }
         )
-        Log.d("testing", "ExhibitDetailScreenRoute: moving")
-        viewModel.state.collectLatest { st ->
-            val mediaItems = st.exhibits.map {
-                MediaItem.Builder()
-                    .setUri(it.audioUrl)
-                    .setMediaId(it.exhibitionId.toString())
-                    .setMediaMetadata(
-                        MediaMetadata
-                            .Builder()
-                            .setArtist(it.era)
-                            .setTitle(it.title)
-                            .setArtworkUri(it.picUrl.toUri())
-                            .build()
-                    )
-                    .build()
-            }.toList()
-            Log.d("testing", "ExhibitDetailScreenRoute: ${st.exhibits}")
-            audioViewModel.setMediaItems(mediaItems)
-        }
+    }
+
+    if (LoadingScreenManager.isLoading.value) {
+        LoadingScreen()
+        return
     }
 
     ExhibitDetailScreen(
@@ -108,19 +95,38 @@ fun ExhibitDetailScreenRoute(
                     ExhibitionDetailScreenNavArg(id = state.value.exhibitionId)
                 )
             )
+            if (audioViewModel.isPlaying) {
+                audioViewModel.bindUiEventToPlayer(UiEvent.PlayOrPause)
+            }
         },
         state = state.value,
         updateCurrentExhibitIndex = { index ->
             viewModel.updateCurrentExhibitIndex(index)
-            audioViewModel.bindUiEventToPlayer(UiEvent.SelectedAudioChange(state.value.currentExhibitIndex))
+            val currentExhibit = state.value.exhibits[index]
+            audioViewModel.bindUiEventToPlayer(UiEvent.PlayOrPause)
+            audioViewModel.setMediaItem(
+                MediaItem.Builder()
+                    .setUri(currentExhibit.audioUrl)
+                    .setMediaId(currentExhibit.audioUrl)
+                    .setMediaMetadata(
+                        MediaMetadata
+                            .Builder()
+                            .setArtist(currentExhibit.era)
+                            .setTitle(currentExhibit.title)
+                            .setArtworkUri(currentExhibit.picUrl.toUri())
+                            .build()
+                    )
+                    .build()
+            )
         },
         progress = audioViewModel.progress,
         duration = audioViewModel.duration,
         isPlaying = audioViewModel.isPlaying,
         onPlayOrPause = {
-            audioViewModel.bindUiEventToPlayer(UiEvent.SelectedAudioChange(state.value.currentExhibitIndex))
+            audioViewModel.bindUiEventToPlayer(UiEvent.PlayOrPause)
         },
         isLoading = audioState == UiState.Buffering,
+        audioState = audioState.value
     )
 }
 
@@ -137,12 +143,16 @@ fun ExhibitDetailScreen(
     isPlaying: Boolean,
     onPlayOrPause: () -> Unit,
     isLoading: Boolean,
+    audioState: UiState
 ) {
     if (LoadingScreenManager.isLoading.value || state.currentExhibitIndex < 0) {
         LoadingScreen()
         return
     }
     val currentExhibit = state.exhibits[state.currentExhibitIndex]
+    val scope = rememberCoroutineScope()
+    val pagerState =
+        rememberPagerState(initialPage = state.currentExhibitIndex) { state.exhibits.size }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -169,7 +179,10 @@ fun ExhibitDetailScreen(
                 isPlaying = isPlaying,
                 isLoading = isLoading,
                 onPlayOrPause = onPlayOrPause,
-                onNextIconClick = { updateCurrentExhibitIndex(state.currentExhibitIndex + 1) },
+                onNextIconClick = {
+                    val index = (state.currentExhibitIndex + 1).mod(state.exhibits.size)
+                    scope.launch { scrollTo(pagerState, index) }
+                },
                 modifier = Modifier
                     .heightIn(80.dp)
                     .fillMaxWidth()
@@ -181,11 +194,21 @@ fun ExhibitDetailScreen(
             )
         }
     ) { paddingValues ->
-        var pagerState = rememberPagerState { state.exhibits.size }
-        LaunchedEffect(state.currentExhibitIndex, pagerState.currentPage) {
-            Log.d("testing", "ExhibitDetailScreen: ${state.currentExhibitIndex} first")
-            scrollTo(pagerState, state.currentExhibitIndex)
+        LaunchedEffect(pagerState.currentPage) {
+            Log.d("testing", "ExhibitDetailScreen: ${pagerState.currentPage}")
             updateCurrentExhibitIndex(pagerState.currentPage)
+        }
+        LaunchedEffect(audioState) {
+            launch {
+                if (audioState == UiState.END) {
+                    scope.launch {
+                        scrollTo(
+                            pagerState,
+                            (state.currentExhibitIndex + 1).mod(state.exhibits.size)
+                        )
+                    }
+                }
+            }
         }
         VerticalPager(
             modifier = modifier.padding(paddingValues),
@@ -206,6 +229,7 @@ fun ExhibitDetailScreen(
 private suspend fun scrollTo(pagerState: PagerState, page: Int) {
     pagerState.animateScrollToPage(
         page,
+        pageOffsetFraction = 0f,
         animationSpec = spring(
             stiffness = Spring.StiffnessVeryLow,
             dampingRatio = Spring.DampingRatioNoBouncy

@@ -49,9 +49,8 @@ class ExhibitDetailScreenViewModel @Inject constructor(
     }
 
     fun updateCurrentExhibitIndex(index: Int) {
-        val newIndex = index % _state.value.exhibits.size
         _state.update {
-            it.copy(currentExhibitIndex = newIndex)
+            it.copy(currentExhibitIndex = index)
         }
     }
 

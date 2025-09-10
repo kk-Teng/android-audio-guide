@@ -36,8 +36,8 @@ class MainScreenViewModel @Inject constructor(
     }
 
     init {
+        LoadingScreenManager.showLoader()
         viewModelScope.launch {
-            LoadingScreenManager.showLoader()
             val response = remoteService.listAllExhibitions()
             _state.update {
                 it.copy(exhibitions = response.rows)

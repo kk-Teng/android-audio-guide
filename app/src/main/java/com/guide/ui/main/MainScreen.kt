@@ -30,9 +30,12 @@ import com.guide.ui.destinations.ExhibitionDetailScreenRouteDestination
 import com.guide.ui.destinations.QRCodeScannerScreenRouteDestination
 import com.guide.ui.destinations.SearchScreenRouteDestination
 import com.guide.ui.exhibition.ExhibitionDetailScreenNavArg
+import com.guide.ui.loading.LoadingScreen
+import com.guide.ui.loading.LoadingScreenManager
 import com.guide.ui.search.SearchScreenRouteNavArgs
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import androidx.compose.runtime.getValue
 
 
 @Destination(start = true)
@@ -43,7 +46,13 @@ fun MainScreenRoute(
 ) {
 
     val viewModel = hiltViewModel<MainScreenViewModel>()
-    val state = viewModel.state.collectAsStateWithLifecycle()
+//    val state = viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    if (LoadingScreenManager.isLoading.value) {
+        LoadingScreen()
+        return
+    }
 
     MainScreen(
         modifier = modifier,
@@ -67,7 +76,7 @@ fun MainScreenRoute(
             navigator.navigate(QRCodeScannerScreenRouteDestination)
         },
         onEvent = viewModel::onEvent,
-        state = state.value
+        state = state
     )
 }
 

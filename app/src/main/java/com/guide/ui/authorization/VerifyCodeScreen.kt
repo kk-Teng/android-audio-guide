@@ -36,7 +36,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.guide.R
 import com.guide.common.VALIDATE_CODE_LENGTH
-import com.guide.data.local.AuthorizationManager
 import com.guide.ui.components.PinViewType
 import com.guide.ui.components.SwiftAuth
 import com.ramcosta.composedestinations.annotation.Destination

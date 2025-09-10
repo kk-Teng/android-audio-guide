@@ -18,7 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ExhibitionDetailViewModel @Inject constructor(
-    private val savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     private val service: IAudioContentService,
     val authorizationManager: AuthorizationManager
 ) : ViewModel() {
@@ -30,8 +30,8 @@ class ExhibitionDetailViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     fun init() {
+        LoadingScreenManager.showLoader()
         viewModelScope.launch {
-            LoadingScreenManager.showLoader()
             val exhibitionDetailResponse = service.getExhibitionDetailById(navArg.id)
             val exhibition = exhibitionDetailResponse.data
             _state.update {

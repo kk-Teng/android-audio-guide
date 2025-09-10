@@ -1,6 +1,5 @@
 package com.guide.ui.exhibition
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,13 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,10 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -53,8 +47,6 @@ import com.guide.ui.destinations.PhoneLoginScreenRouteDestination
 import com.guide.ui.exhibit.ExhibitDetailScreenNavArgs
 import com.guide.ui.loading.LoadingScreen
 import com.guide.ui.loading.LoadingScreenManager
-import com.guide.ui.theme.onPrimaryLight
-import com.guide.ui.theme.primaryLight
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
@@ -93,7 +85,6 @@ fun ExhibitionDetailScreenRoute(
                 navigator.navigate(PhoneLoginScreenRouteDestination)
                 return@ExhibitionDetailScreen
             }
-            // TODO 查看有没有购买
             val exhibition = state.value.exhibition
             navigator.navigate(
                 ExhibitDetailScreenRouteDestination(
@@ -108,13 +99,9 @@ fun ExhibitionDetailScreenRoute(
             )
         },
         state = state.value,
-        onPurchaseButtonClick = {
-            if (!isLogin)
-                navigator.navigate(PhoneLoginScreenRouteDestination)
-            // TODO
-        }
     )
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -123,7 +110,6 @@ fun ExhibitionDetailScreen(
     onBackwardIconClick: () -> Unit,
     navigateToExhibitDetailScreen: (Int) -> Unit,
     state: ExhibitionDetailScreenState,
-    onPurchaseButtonClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -141,53 +127,29 @@ fun ExhibitionDetailScreen(
                 }
             )
         },
-        bottomBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(84.dp)
-                    .shadow(
-                        elevation = 1.dp,
-                        spotColor = Color.Black.copy(alpha = .21f),
-                        ambientColor = Color.Black.copy(.2f)
-                    )
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.yen),
-                    contentDescription = null,
-                    modifier = Modifier.size(12.dp)
-                )
-                Text(
-                    text = state.exhibition.spend,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.weight(1f)
-                )
-                Button(
+        floatingActionButton = {
+            if (state.exhibits.isNotEmpty()) {
+                ExtendedFloatingActionButton(
                     onClick = {
-                        onPurchaseButtonClick()
+                        navigateToExhibitDetailScreen(0)
                     },
-                    modifier = Modifier
-                        .background(
-                            brush = Brush.linearGradient(
-                                listOf(primaryLight, onPrimaryLight),
-                                end = Offset(500f, 400f)
-                            ),
-                            shape = RoundedCornerShape(8)
-                        ),
-                    colors = ButtonDefaults.buttonColors().copy(containerColor = Color.Transparent)
-                ) {
-                    Text(text = "购买导览服务")
-                }
+                    text = {
+                        Text(text = "开始导览")
+                    },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.headphone),
+                            contentDescription = null
+                        )
+                    }
+                )
             }
-        }
+        },
+        floatingActionButtonPosition = FabPosition.Center,
     ) { paddingValues ->
         LazyColumn(
             modifier = modifier.padding(paddingValues)
         ) {
-            // TODO 滚动时图片变小
             item {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
@@ -203,7 +165,7 @@ fun ExhibitionDetailScreen(
             }
 
             item {
-                Spacer(modifier.height(8.dp))
+                Spacer(modifier.height(12.dp))
             }
 
             item {
@@ -213,6 +175,8 @@ fun ExhibitionDetailScreen(
                     fontWeight = FontWeight.ExtraBold,
                     modifier = modifier.padding(horizontal = 12.dp)
                 )
+
+                Spacer(modifier.height(4.dp))
 
                 Text(
                     text = state.exhibition.subTitle,
@@ -280,27 +244,27 @@ fun ExhibitionDetailScreen(
                 Spacer(Modifier.height(32.dp))
             }
 
-            item {
-                Text(
-                    text = stringResource(R.string.title_exhibit),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier.height(18.dp))
-
-                ExhibitSimplifyItems(
-                    modifier = Modifier
-                        .heightIn(200.dp, 1200.dp)
-                        .padding(horizontal = 12.dp),
-                    navigateToExhibitDetailScreen = { index, _ ->
-                        navigateToExhibitDetailScreen(index)
-                    },
-                    exhibits = state.exhibits
-                )
+            if (state.exhibits.isNotEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.title_exhibit),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier.height(18.dp))
+                    ExhibitSimplifyItems(
+                        modifier = Modifier
+                            .heightIn(200.dp, 1200.dp)
+                            .padding(horizontal = 12.dp),
+                        navigateToExhibitDetailScreen = { index, _ ->
+                            navigateToExhibitDetailScreen(index)
+                        },
+                        exhibits = state.exhibits
+                    )
+                }
             }
 
             item {
